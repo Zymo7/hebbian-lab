@@ -1,0 +1,94 @@
+# Hebbian Lab · 赫布学习研究档案
+
+用于分享赫布学习研究中的仿真视频、实验观察和研究日志。纯 HTML、CSS、JavaScript，无需安装依赖、数据库或服务器。
+
+## 阅读与本地预览
+
+公开网址以 GitHub Pages 设置页显示的地址为准。仓库：<https://github.com/Zymo7/hebbian-lab>。
+
+本地可直接双击 `index.html` 打开；也可以在本目录运行 `node scripts/serve.mjs`，浏览器访问 `http://127.0.0.1:4173`。按 Ctrl+C 停止服务。
+
+## 更新网站
+
+日常只需编辑 `content.js`。保存并提交到 GitHub 的 `main` 分支后，GitHub Pages 会自动发布更新。实际生效可能需要几分钟。
+
+### 添加仿真视频
+
+1. 将视频放到 `videos/` 文件夹，例如 `videos/experiment-01.mp4`。推荐兼容性好的 H.264 编码 MP4。文件名使用英文、数字和短横线。
+2. 在 `content.js` 的 `videos: []` 中加入下面的对象。示例是填写模板，网站没有把它当作真实实验展示。
+3. 根据实验填写标题、日期、说明、参数；没有的字段可删去。`id` 在所有视频中须唯一。
+
+```js
+videos: [
+  {
+    id: "experiment-01",
+    title: "填写你的实验标题",
+    date: "2026-11-16",
+    src: "./videos/experiment-01.mp4",
+    // poster: "./assets/experiment-01.jpg", // 可选封面
+    duration: "00:30", // 可选，手动填写视频时长
+    tags: ["赫布学习", "仿真"],
+    description: "填写本次仿真的研究问题和简要观察。",
+    parameters: [
+      { label: "学习率", value: "填写实际值" },
+      { label: "仿真时长", value: "填写实际值" }
+    ],
+    paragraphs: ["实验设置与观察的详细说明。"],
+    resources: [
+      { label: "实验代码", url: "https://github.com/你的账号/你的代码仓库" }
+    ]
+  }
+],
+```
+
+视频也可以托管在 B 站或其他平台：将 `src` 改为 `url: "https://www.bilibili.com/video/实际视频编号/"`。网站会提供跳转观看按钮，不会假装站内播放。在线 MP4 直链可以直接填写到 `src`。
+
+GitHub 会阻止超过 100 MiB 的单个普通 Git 文件，网页上传上限为 25 MiB。大视频建议放在视频平台，然后添加 `url`；不建议把 Git LFS 当作 Pages 视频托管方案。GitHub Pages 站点发布大小上限为 1 GB。
+
+### 添加研究日志
+
+在 `notes` 数组开头添加：
+
+```js
+{
+  id: "note-02",
+  title: "填写日志标题",
+  date: "2026-11-17",
+  category: "实验观察",
+  summary: "列表里显示的一句话摘要。",
+  paragraphs: [
+    "第一段正文。",
+    "第二段正文。"
+  ],
+  resources: [
+    { label: "相关资料", url: "https://example.com" }
+  ]
+}
+```
+
+视频与日志均按日期从新到旧自动排序。日志和视频可通过详情页地址栏的 `#note/某个id`、`#video/某个id` 链接分享。内容使用纯文本，不需要写 HTML。补充内容时也请修改顶部 `updated` 日期。
+
+## GitHub Pages 发布
+
+本项目使用最简单的分支发布方式：仓库 **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**。
+
+`.nojekyll` 表示直接发布静态文件，无需构建。网站路径均为相对路径，兼容 `https://用户名.github.io/仓库名/`。
+
+本网站是公开阅读档案。添加视频的方式是修改仓库文件；没有后台上传或浏览器本地保存冒充在线发布的功能。
+
+## 文件说明
+
+- `index.html`：页面结构。
+- `styles.css`：响应式样式。
+- `content.js`：视频、日志和简介。
+- `app.js`：视频筛选、详情阅读与播放。
+- `assets/`：概念插图、站点图标与后续封面。
+- `videos/`：短视频文件。
+- `scripts/check.mjs`：内容和本地引用检查，运行 `node scripts/check.mjs`。
+- `scripts/serve.mjs`：本地预览。
+
+## 官方参考
+
+- [GitHub Pages 发布设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+- [GitHub 大文件说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+- [GitHub Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
