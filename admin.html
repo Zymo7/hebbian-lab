@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+  <title>上传视频 · Hebbian Lab</title>
+  <link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./admin.css">
+  <script src="./upload-core.js" defer></script><script src="./admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap"><a class="brand" href="./index.html"><img src="./assets/favicon.svg" width="34" height="34" alt=""><span>HEBBIAN / LAB</span></a><a class="text-link" href="./index.html#videos">返回视频档案 ↗</a></header>
+  <main class="wrap admin-main">
+    <div class="eyebrow">ARCHIVE / UPLOAD</div><h1>记录新的仿真。</h1><p class="admin-lead">选择视频，补充研究信息，发布到公开档案。</p>
+    <section class="admin-panel" aria-labelledby="connection-title">
+      <div class="panel-heading"><h2 id="connection-title">01 / 连接你的档案</h2><span id="connection-state">尚未连接</span></div>
+      <p>仅有仓库写入权限的账号可以发布。令牌只用于直接连接 GitHub，刷新或离开页面后需重新输入。</p>
+      <form id="connect-form"><label for="token">GitHub 访问令牌</label><div class="token-row"><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴访问令牌" required><button class="button button-primary" id="connect" type="submit">连接档案</button><button class="button" id="disconnect" type="button" hidden>断开连接</button></div></form>
+      <details><summary>首次使用：如何获取令牌？</summary><ol><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 的 Fine-grained token 创建页 ↗</a>，设置名称与有效期。</li><li>Resource owner 选择 Zymo7，Repository access 只选择 <strong>hebbian-lab</strong>。</li><li>Repository permissions 中设置 <strong>Contents → Read and write</strong>，其余保持默认。</li><li>生成后将令牌粘贴到上方。请在本页面输入，不要发到聊天或填写在视频简介中。</li></ol></details>
+      <p id="auth-status" role="status" aria-live="polite"></p>
+    </section>
+    <form id="upload-form" class="admin-grid">
+      <section class="admin-panel"><h2>02 / 选择本地视频</h2><label class="file-picker" for="video-file"><span class="file-plus">＋</span><strong>点击选择视频</strong><span>MP4 / WebM · 每段不超过 50 MiB</span><input id="video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" required></label><p id="file-info" class="field-help">推荐使用 H.264 编码的 MP4。视频和填写的信息将公开展示。</p><video id="local-preview" controls preload="metadata" playsinline hidden></video></section>
+      <section class="admin-panel"><h2>03 / 补充视频信息</h2>
+        <label for="title">视频标题 <span>*</span></label><input id="title" maxlength="120" required placeholder="例如：圆形目标 · 推力扰动实验">
+        <div class="field-grid"><div><label for="category">分类 <span>*</span></label><input id="category" list="categories" maxlength="50" required placeholder="选择或输入分类"><datalist id="categories"><option value="圆形目标"><option value="固定目标"><option value="八字轨迹"><option value="逃逸目标"></datalist></div><div><label for="date">记录日期 <span>*</span></label><input id="date" type="date" required></div></div>
+        <label for="description">简介 <span>*</span></label><textarea id="description" rows="3" maxlength="2000" required placeholder="简要说明实验问题、场景与观察。"></textarea>
+        <label for="tags">标签</label><input id="tags" maxlength="300" placeholder="例如：赫布学习，推力扰动，对照实验"><p class="field-help">用中文或英文逗号分隔。分类也会自动加入筛选标签。</p>
+        <label for="details">详细说明 / 实验参数</label><textarea id="details" rows="4" maxlength="10000" placeholder="可填写学习率、扰动设置、结果观察等。空行分段。"></textarea>
+      </section>
+      <section class="admin-panel publish-panel"><div><h2>04 / 发布到网站</h2><p>发布后，视频与信息会保存到 GitHub 仓库。网页通常在几分钟内完成更新。</p></div><button class="button button-primary" id="publish" type="submit" disabled>发布视频 ↗</button><p id="publish-status" role="status" aria-live="polite"></p><a id="result-link" class="text-link" hidden>查看刚发布的视频 ↗</a></section>
+    </form>
+  </main>
+</body></html>

@@ -1,6 +1,21 @@
 "use strict";
-(() => {
+(async () => {
   const content = window.RESEARCH_CONTENT;
+  try {
+    const response = await fetch('./data/videos.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Catalog unavailable');
+    const catalog = await response.json();
+    if (!Array.isArray(catalog) || catalog.some(v => !v.id || !v.title || !/^\d{4}-\d{2}-\d{2}$/.test(v.date))) throw new Error('Invalid catalog');
+    content.videos = [...new Map([...content.videos, ...catalog].map(v => [v.id, v])).values()];
+    content.updated = content.videos.reduce((date, v) => v.date > date ? v.date : date, content.updated);
+  } catch {
+    if (location.protocol !== 'file:') {
+      const notice = document.createElement('p');
+      notice.className = 'catalog-notice';
+      notice.textContent = '最新视频目录暂时无法加载，当前显示基础档案。请稍后刷新。';
+      document.getElementById('video-grid').before(notice);
+    }
+  }
   const videos = [...content.videos].sort((a, b) => b.date.localeCompare(a.date));
   const notes = [...content.notes].sort((a, b) => b.date.localeCompare(a.date));
   const $ = (id) => document.getElementById(id);
