@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460">
+ <defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#c3d2bb" opacity=".55"/></pattern>
+  <radialGradient id="glow"><stop offset="0" stop-color="#c5d9b6" stop-opacity=".7"/><stop offset="1" stop-color="#eaf0e4" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cell"><stop offset="0" stop-color="#f7faed"/><stop offset=".7" stop-color="#e4edda"/><stop offset="1" stop-color="#c6d8b7"/></radialGradient>
+ </defs>
+ <path fill="url(#grid)" d="M0 0h600v460H0z"/><ellipse cx="304" cy="236" rx="235" ry="192" fill="url(#glow)"/>
+ <g fill="none" stroke="#9ab58b" stroke-width="1.1" opacity=".65">
+  <path d="m107 88 77 100-111 71 63 104 48-175 69 157 54-84-123-73 123 73 54-157 84 71-138 86 111 104-234-177 177-84 57 261-165-20 192-170-38 190"/>
+  <path d="m73 259 234 2 54-157M107 88l254 16M136 363l282 2M73 259l180 86 192-170M107 88l200 173 178 88"/>
+ </g>
+ <g fill="none" stroke="#507c4e" stroke-linecap="round">
+  <path d="M184 188c43-17 87 6 123 73" stroke-width="3.5"/><path d="M307 261c42-37 88-65 138-86" stroke-width="4.5"/><path d="M307 261c35 15 71 56 111 104" stroke-width="2.5"/><path d="M184 188c27 56 48 112 69 157" stroke-width="1.6"/>
+ </g>
+ <g stroke="#91ad80" fill="url(#cell)">
+  <circle cx="107" cy="88" r="9"/><circle cx="73" cy="259" r="11"/><circle cx="136" cy="363" r="7"/><circle cx="253" cy="345" r="12"/><circle cx="361" cy="104" r="11"/><circle cx="418" cy="365" r="13"/><circle cx="485" cy="349" r="7"/>
+  <circle cx="184" cy="188" r="26"/><circle cx="307" cy="261" r="35"/><circle cx="445" cy="175" r="25"/>
+ </g>
+ <g fill="#537d49"><circle cx="184" cy="188" r="8"/><circle cx="307" cy="261" r="11"/><circle cx="445" cy="175" r="8"/><circle cx="361" cy="104" r="3"/><circle cx="253" cy="345" r="3"/><circle cx="418" cy="365" r="4"/></g>
+ <g fill="none" stroke="#91af81" opacity=".55"><circle cx="184" cy="188" r="35" stroke-dasharray="2 5"/><circle cx="307" cy="261" r="46"/><circle cx="445" cy="175" r="34" stroke-dasharray="2 5"/></g>
+ <g stroke="#7e9c72" stroke-width=".8" fill="none"><path d="m155 178-45-17H55M342 242l65-25h103M280 294l-18 65v40"/><path d="m363 217 9-16 15 1"/></g>
+ <g fill="#64805b" font-family="Georgia,serif" font-size="13" font-style="italic"><text x="51" y="149">xᵢ</text><text x="514" y="221">xⱼ</text><text x="278" y="408">Δwᵢⱼ ∝ xᵢ xⱼ</text></g>
+ <g fill="#78916e" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.5"><text x="32" y="424">CO-ACTIVITY</text><text x="435" y="424">CONNECTION</text></g>
+ <path d="M144 420h267m-5-3 5 3-5 3" fill="none" stroke="#adc19f" stroke-width=".8"/>
+</svg>

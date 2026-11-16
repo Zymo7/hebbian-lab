@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="赫布学习研究档案：记录仿真视频、实验观察与研究过程。">
+    <meta name="theme-color" content="#f6f8f4">
+    <title>Hebbian Lab · 赫布学习研究档案</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./content.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳转到正文</a>
+    <header class="site-header wrap">
+      <a class="brand" href="#" aria-label="Hebbian Lab 首页">
+        <img src="./assets/favicon.svg" width="34" height="34" alt="">
+        <span>HEBBIAN<span class="brand-light"> / LAB</span></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#videos">仿真视频</a>
+        <a href="#journal">研究日志</a>
+        <a href="#about">关于</a>
+      </nav>
+      <a class="header-link" href="https://github.com/Zymo7/hebbian-lab" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> 一份持续生长的研究档案</div>
+          <h1 id="hero-title">赫布学习，<br>从仿真到<span class="serif-accent">理解。</span></h1>
+          <p class="hero-description" id="site-description">记录连接如何形成、学习如何发生。<br>在这里，保存赫布学习研究中的仿真、观察与思考。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#videos">探索仿真档案 <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#journal">阅读研究日志 <span aria-hidden="true">→</span></a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>仿真视频</dt><dd id="video-count">00</dd></div>
+            <div><dt>研究日志</dt><dd id="note-count">01</dd></div>
+            <div><dt>档案状态</dt><dd class="stat-word">持续更新<span class="tiny-dot"></span></dd></div>
+          </dl>
+        </div>
+        <figure class="hero-figure">
+          <div class="figure-heading"><span>THE ANATOMY OF A CONNECTION</span><span>FIG. 01</span></div>
+          <img src="./assets/neural-field.svg" width="600" height="460" alt="概念示意：两个神经元群通过不同强度的连接彼此关联；这不是实验数据。">
+          <figcaption><span>共同活动，连接增强。</span><span class="figure-disclaimer">概念示意 · 非仿真结果</span></figcaption>
+        </figure>
+      </section>
+
+      <div class="archive-band"><div class="wrap"><span>观察 <span class="band-symbol">↗</span> 记录 <span class="band-symbol">↗</span> 理解</span><span class="band-caption">A RESEARCH JOURNAL, IN PROGRESS.</span></div></div>
+
+      <section class="section wrap" id="videos" aria-labelledby="videos-title">
+        <div class="section-heading">
+          <div><div class="eyebrow section-number">01 / SIMULATIONS</div><h2 id="videos-title">看见学习的过程<span class="heading-dot">.</span></h2><p>仿真视频，以及每一次实验背后的设置与观察。</p></div>
+          <span class="section-count" id="video-total">0 段视频</span>
+        </div>
+        <div class="archive-tools" id="archive-tools" hidden>
+          <label class="search-label"><span aria-hidden="true">⌕</span><input id="video-search" type="search" placeholder="搜索视频标题、标签或实验说明" aria-label="搜索仿真视频"></label>
+          <div class="filters" id="video-filters" role="group" aria-label="按标签筛选视频"></div>
+        </div>
+        <div class="video-grid" id="video-grid"></div>
+        <div class="empty-state" id="video-empty">
+          <div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+          <div><span class="small-label">THE FIRST CONNECTION</span><h3>第一段仿真，等待记录。</h3><p>这里将陆续收录仿真视频、实验参数与结果观察。</p></div>
+          <span class="empty-index" aria-hidden="true">01—∞</span>
+        </div>
+        <p class="search-empty" id="search-empty" role="status" hidden>没有找到匹配的视频。试试其他关键词或标签。</p>
+      </section>
+
+      <section class="journal-section" id="journal" aria-labelledby="journal-title">
+        <div class="wrap journal-layout">
+          <div class="journal-intro"><div class="eyebrow section-number">02 / FIELD NOTES</div><h2 id="journal-title">研究进行时<span class="heading-dot">.</span></h2><p>问题、尝试与阶段性的思考。<br>让过程和结果一起被看见。</p><span class="journal-decoration" aria-hidden="true">↳</span></div>
+          <div class="note-list" id="note-list"></div>
+        </div>
+      </section>
+
+      <section class="section wrap about-section" id="about" aria-labelledby="about-title">
+        <div><div class="eyebrow section-number">03 / ABOUT THIS ARCHIVE</div><h2 id="about-title">从一个问题出发，<br>保留探索的轨迹。</h2></div>
+        <div class="about-copy"><p id="about-text">这是我的赫布学习研究档案，用来整理研究过程中的仿真视频、实验观察与阶段记录。希望每一次尝试都能被保存，也方便对这个方向感兴趣的人随时阅读。</p><p class="about-note">档案持续更新中。页面中的概念图仅用于说明主题；实际实验内容会在发布时单独标注。</p><a class="text-link" href="https://github.com/Zymo7/hebbian-lab" target="_blank" rel="noopener noreferrer">在 GitHub 查看这个档案 <span aria-hidden="true">↗</span></a></div>
+      </section>
+    </main>
+    <footer class="site-footer wrap"><a class="footer-brand" href="#">HEBBIAN / LAB</a><span>记录每一次连接。</span><span id="footer-update">更新于 2026.11.16</span></footer>
+
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-bar"><span class="small-label">HEBBIAN / LAB — ARCHIVE</span><button class="close-button" id="close-dialog" type="button" aria-label="关闭详情">×</button></div>
+      <div class="dialog-body"><div class="entry-meta" id="detail-meta"></div><h2 id="detail-title"></h2><div id="detail-content"></div></div>
+    </dialog>
+    <noscript><p class="noscript-message">启用 JavaScript 后可浏览视频和日志。此网站不需要注册或登录。</p></noscript>
+  </body>
+</html>
