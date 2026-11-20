@@ -1,24 +1,37 @@
 "use strict";
 (async () => {
   const content = window.RESEARCH_CONTENT;
-  try {
-    const response = await fetch('./data/videos.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('Catalog unavailable');
-    const catalog = await response.json();
-    if (!Array.isArray(catalog) || catalog.some(v => !v.id || !v.title || !/^\d{4}-\d{2}-\d{2}$/.test(v.date))) throw new Error('Invalid catalog');
-    content.videos = [...new Map([...content.videos, ...catalog].map(v => [v.id, v])).values()];
-    content.updated = content.videos.reduce((date, v) => v.date > date ? v.date : date, content.updated);
-  } catch {
-    if (location.protocol !== 'file:') {
-      const notice = document.createElement('p');
-      notice.className = 'catalog-notice';
-      notice.textContent = '最新视频目录暂时无法加载，当前显示基础档案。请稍后刷新。';
-      document.getElementById('video-grid').before(notice);
+  const $ = (id) => document.getElementById(id);
+  async function loadCatalog(kind, noticeId, label) {
+    try {
+      const response = await fetch(`./data/${kind}.json`, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const catalog = await response.json();
+      if (!Array.isArray(catalog) || catalog.some(entry => !entry?.id || !entry.title || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date))) {
+        throw new Error('Invalid catalog');
+      }
+      const published = new Map(catalog.map(entry => [entry.id, entry]));
+      for (const entry of content[kind]) {
+        if (!published.has(entry.id)) published.set(entry.id, entry);
+      }
+      return [...published.values()];
+    } catch {
+      const notice = $(noticeId);
+      if (notice && location.protocol !== 'file:') {
+        notice.textContent = `最新${label}暂时无法加载，当前显示基础档案。请稍后刷新。`;
+        notice.hidden = false;
+      }
+      return [...content[kind]];
     }
   }
-  const videos = [...content.videos].sort((a, b) => b.date.localeCompare(a.date));
-  const notes = [...content.notes].sort((a, b) => b.date.localeCompare(a.date));
-  const $ = (id) => document.getElementById(id);
+  const [videos, notes] = await Promise.all([
+    loadCatalog('videos', 'video-catalog-status', '视频目录'),
+    loadCatalog('notes', 'note-catalog-status', '研究记录')
+  ]);
+  const newestFirst = (a, b) => b.date.localeCompare(a.date);
+  videos.sort(newestFirst);
+  notes.sort(newestFirst);
+  const updated = [content.updated, videos[0]?.date, notes[0]?.date].filter(Boolean).sort().at(-1);
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -47,7 +60,7 @@
   $("video-count").textContent = String(videos.length).padStart(2, "0");
   $("note-count").textContent = String(notes.length).padStart(2, "0");
   $("video-total").textContent = `${videos.length} 段视频`;
-  $("footer-update").textContent = `更新于 ${dateText(content.updated)}`;
+  $("footer-update").textContent = `更新于 ${dateText(updated)}`;
 
   const dialog = $("detail-dialog");
   let previousOverflow = "";
@@ -85,7 +98,8 @@
       entry.parameters.forEach(({ label, value }) => list.append(element("dt", "", label), element("dd", "", String(value))));
       body.append(list);
     }
-    (entry.paragraphs || []).forEach((paragraph) => body.append(element("p", "", paragraph)));
+    if (type === "note" && entry.summary) body.append(element("p", "", entry.summary));
+    (entry.paragraphs || []).forEach((paragraph) => body.append(element("p", type === "note" ? "note-paragraph" : "", paragraph)));
     if (entry.resources?.length) {
       body.append(element("h3", "entry-subheading", "相关资料"));
       entry.resources.forEach(({ label, url }) => {

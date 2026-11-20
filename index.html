@@ -60,6 +60,7 @@
           <label class="search-label"><span aria-hidden="true">⌕</span><input id="video-search" type="search" placeholder="搜索视频标题、标签或实验说明" aria-label="搜索仿真视频"></label>
           <div class="filters" id="video-filters" role="group" aria-label="按标签筛选视频"></div>
         </div>
+        <p class="catalog-notice" id="video-catalog-status" role="status" hidden></p>
         <div class="video-grid" id="video-grid"></div>
         <div class="empty-state" id="video-empty">
           <div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
@@ -71,8 +72,16 @@
 
       <section class="journal-section" id="journal" aria-labelledby="journal-title">
         <div class="wrap journal-layout">
-          <div class="journal-intro"><div class="eyebrow section-number">02 / FIELD NOTES</div><h2 id="journal-title">研究进行时<span class="heading-dot">.</span></h2><p>问题、尝试与阶段性的思考。<br>让过程和结果一起被看见。</p><span class="journal-decoration" aria-hidden="true">↳</span></div>
-          <div class="note-list" id="note-list"></div>
+          <div class="journal-intro">
+            <div class="eyebrow section-number">02 / FIELD NOTES</div>
+            <h2 id="journal-title">研究进行时<span class="heading-dot">.</span></h2>
+            <p>问题、尝试与阶段性的思考。<br>让过程和结果一起被看见。</p>
+            <a class="button button-primary journal-action" href="./admin.html#new-note">新建研究记录 <span aria-hidden="true">＋</span></a>
+          </div>
+          <div>
+            <p class="catalog-notice" id="note-catalog-status" role="status" hidden></p>
+            <div class="note-list" id="note-list"></div>
+          </div>
         </div>
       </section>
 

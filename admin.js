@@ -4,10 +4,36 @@
   const repo = 'Zymo7/hebbian-lab';
   let token = '', connected = false, busy = false, ready = false, objectUrl = '', draftId = '';
   const preview = $('local-preview');
-  const today = new Date();
-  $('date').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const noteForm = $('note-form');
+  let noteId = '';
+  function today() {
+    const date = new Date();
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+  }
+  $('date').value = $('note-date').value = today();
+  function showEditor() {
+    const writingNote = location.hash === '#new-note';
+    noteForm.hidden = !writingNote;
+    $('upload-form').hidden = writingNote;
+    const title = writingNote ? '新建研究记录' : '上传视频';
+    $('editor-title').textContent = title;
+    document.title = `${title} · Hebbian Lab`;
+    const back = $('archive-return');
+    back.href = writingNote ? './index.html#journal' : './index.html#videos';
+    back.textContent = writingNote ? '返回研究日志 ↗' : '返回视频档案 ↗';
+    $(writingNote ? 'video-mode' : 'note-mode').removeAttribute('aria-current');
+    $(writingNote ? 'note-mode' : 'video-mode').setAttribute('aria-current', 'page');
+  }
+  window.addEventListener('hashchange', showEditor);
+  showEditor();
   function status(id, text, error = false) { $(id).textContent = text; $(id).classList.toggle('error-text', error); }
-  function update() { $('publish').disabled = !connected || !ready || busy; $('connect').disabled = busy; $('disconnect').disabled = busy; }
+  function update() {
+    $('publish').disabled = !connected || !ready || busy;
+    $('publish-note').disabled = !connected || busy;
+    $('connect').disabled = busy;
+    $('disconnect').disabled = busy;
+    $('note-publish-hint').textContent = connected ? '发布的记录对访客公开。' : '连接 GitHub 后即可发布，发布的记录对访客公开。';
+  }
   async function api(path, method = 'GET', body) {
     let response;
     try {
@@ -28,7 +54,7 @@
       const repository = await api('');
       if (!repository.permissions?.push) throw new Error('当前令牌没有此仓库的写入权限。');
       connected = true; $('connection-state').textContent = '已连接 Zymo7/hebbian-lab'; $('disconnect').hidden = false;
-      status('auth-status','连接成功，可以发布视频。');
+      status('auth-status','连接成功，可以发布视频和研究记录。');
     } catch (error) { token = ''; $('connection-state').textContent = '尚未连接'; $('disconnect').hidden = true; status('auth-status', error.message, true); }
     finally { busy = false; update(); }
   });
@@ -73,6 +99,53 @@
     } catch (error) { status('publish-status',error.message,true); }
     finally { busy = false; $('upload-form').querySelectorAll('input,textarea').forEach(field=>field.disabled=false); update(); }
   });
+  noteForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || !connected) return;
+
+    const title = $('note-title').value.trim();
+    const date = $('note-date').value;
+    const category = $('note-category').value.trim();
+    const summary = $('note-summary').value.trim();
+    const paragraphs = $('note-body').value.split(/\n[\t ]*\n/).map(p => p.trim()).filter(Boolean);
+    if (!title || !category || !summary || !paragraphs.length || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      status('note-status', '请填写标题、研究日期、分类、摘要和正文。', true);
+      return;
+    }
+
+    // Keep the ID through retries in case GitHub saved the note before a connection dropped.
+    noteId ||= `record-${crypto.randomUUID()}`;
+    const entry = { id: noteId, title, date, category, summary, paragraphs };
+    busy = true;
+    update();
+    const fields = noteForm.querySelectorAll('input, textarea');
+    fields.forEach(field => field.disabled = true);
+    $('note-result').hidden = true;
+    status('note-status', '正在读取最新研究记录…');
+    try {
+      await window.ARCHIVE_UPLOAD.publishNote(api, entry, text => status('note-status', text));
+      $('note-result').href = `./index.html#note/${encodeURIComponent(entry.id)}`;
+      $('note-result').hidden = false;
+      status('note-status', '研究记录已保存。网页更新后即可打开下方链接，通常需要几分钟。');
+      noteForm.reset();
+      $('note-date').value = today();
+      noteId = '';
+    } catch (error) {
+      status('note-status', error.message, true);
+    } finally {
+      fields.forEach(field => field.disabled = false);
+      busy = false;
+      update();
+    }
+  });
   window.addEventListener('beforeunload', event => { if (busy) { event.preventDefault(); event.returnValue = ''; } });
-  window.addEventListener('pagehide', () => { token = ''; connected = false; $('token').value = ''; update(); });
+  window.addEventListener('pagehide', () => {
+    token = '';
+    connected = false;
+    $('token').value = '';
+    $('disconnect').hidden = true;
+    $('connection-state').textContent = '尚未连接';
+    status('auth-status', '');
+    update();
+  });
 })();

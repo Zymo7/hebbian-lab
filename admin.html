@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-  <title>上传视频 · Hebbian Lab</title>
+  <title>档案管理 · Hebbian Lab</title>
   <link rel="icon" href="./assets/favicon.svg"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./admin.css">
   <script src="./upload-core.js" defer></script><script src="./admin.js" defer></script>
 </head>
 <body>
-  <header class="site-header wrap"><a class="brand" href="./index.html"><img src="./assets/favicon.svg" width="34" height="34" alt=""><span>HEBBIAN / LAB</span></a><a class="text-link" href="./index.html#videos">返回视频档案 ↗</a></header>
+  <header class="site-header wrap"><a class="brand" href="./index.html"><img src="./assets/favicon.svg" width="34" height="34" alt=""><span>HEBBIAN / LAB</span></a><a class="text-link" id="archive-return" href="./index.html#videos">返回视频档案 ↗</a></header>
   <main class="wrap admin-main">
-    <div class="eyebrow">ARCHIVE / UPLOAD</div><h1>记录新的仿真。</h1><p class="admin-lead">选择视频，补充研究信息，发布到公开档案。</p>
+    <h1 id="editor-title">上传视频</h1>
+    <nav class="editor-nav" aria-label="档案管理">
+      <a id="video-mode" href="#upload-video" aria-current="page">上传视频</a>
+      <a id="note-mode" href="#new-note">新建研究记录</a>
+    </nav>
     <section class="admin-panel" aria-labelledby="connection-title">
       <div class="panel-heading"><h2 id="connection-title">01 / 连接你的档案</h2><span id="connection-state">尚未连接</span></div>
-      <p>仅有仓库写入权限的账号可以发布。令牌只用于直接连接 GitHub，刷新或离开页面后需重新输入。</p>
+      <p>上传视频和发布研究记录使用同一个 GitHub 令牌。刷新或离开页面后需重新连接。</p>
       <form id="connect-form"><label for="token">GitHub 访问令牌</label><div class="token-row"><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴访问令牌" required><button class="button button-primary" id="connect" type="submit">连接档案</button><button class="button" id="disconnect" type="button" hidden>断开连接</button></div></form>
       <details><summary>首次使用：如何获取令牌？</summary><ol><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 的 Fine-grained token 创建页 ↗</a>，设置名称与有效期。</li><li>Resource owner 选择 Zymo7，Repository access 只选择 <strong>hebbian-lab</strong>。</li><li>Repository permissions 中设置 <strong>Contents → Read and write</strong>，其余保持默认。</li><li>生成后将令牌粘贴到上方。请在本页面输入，不要发到聊天或填写在视频简介中。</li></ol></details>
       <p id="auth-status" role="status" aria-live="polite"></p>
@@ -28,6 +32,36 @@
         <label for="details">详细说明 / 实验参数</label><textarea id="details" rows="4" maxlength="10000" placeholder="可填写学习率、扰动设置、结果观察等。空行分段。"></textarea>
       </section>
       <section class="admin-panel publish-panel"><div><h2>04 / 发布到网站</h2><p>发布后，视频与信息会保存到 GitHub 仓库。网页通常在几分钟内完成更新。</p></div><button class="button button-primary" id="publish" type="submit" disabled>发布视频 ↗</button><p id="publish-status" role="status" aria-live="polite"></p><a id="result-link" class="text-link" hidden>查看刚发布的视频 ↗</a></section>
+    </form>
+    <form id="note-form" hidden>
+      <section class="admin-panel note-editor" aria-labelledby="note-editor-title">
+        <h2 id="note-editor-title">填写研究记录</h2>
+        <label for="note-title">标题 <span>*</span></label>
+        <input id="note-title" maxlength="120" required placeholder="例如：对比圆形目标在不同扰动下的表现">
+        <div class="field-grid">
+          <div>
+            <label for="note-date">研究日期 <span>*</span></label>
+            <input id="note-date" type="date" required>
+          </div>
+          <div>
+            <label for="note-category">分类 <span>*</span></label>
+            <input id="note-category" list="note-categories" maxlength="50" required placeholder="选择或输入分类">
+            <datalist id="note-categories">
+              <option value="实验记录"><option value="研究进展"><option value="结果分析"><option value="阅读笔记">
+            </datalist>
+          </div>
+        </div>
+        <label for="note-summary">摘要 <span>*</span></label>
+        <textarea id="note-summary" rows="2" maxlength="500" required placeholder="用一两句话概括这次记录，显示在研究日志列表中。"></textarea>
+        <label for="note-body">正文 <span>*</span></label>
+        <textarea id="note-body" rows="10" maxlength="30000" required placeholder="记录研究问题、做过的尝试、观察和下一步计划。可用空行分段。"></textarea>
+        <div class="note-publish">
+          <p id="note-publish-hint">连接 GitHub 后即可发布，发布的记录对访客公开。</p>
+          <button class="button button-primary" id="publish-note" type="submit" disabled>发布研究记录 ↗</button>
+        </div>
+        <p id="note-status" role="status" aria-live="polite"></p>
+        <a id="note-result" class="text-link" hidden>查看刚发布的研究记录 ↗</a>
+      </section>
     </form>
   </main>
 </body></html>
