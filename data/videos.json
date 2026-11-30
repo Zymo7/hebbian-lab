@@ -1,5 +1,22 @@
 [
   {
+    "id": "upload-1796003630806-61eb7f45",
+    "title": "ENN_alpha0.5",
+    "category": "固定目标",
+    "date": "2026-11-30",
+    "src": "./videos/upload-1796003630806-61eb7f45.mp4",
+    "duration": "00:10",
+    "tags": [
+      "固定目标",
+      "ENN单体导航"
+    ],
+    "description": "初步尝试ENN，一种融合了赫布法则与循环神经网络的新型网络架构",
+    "paragraphs": [
+      "alpha = 0.5"
+    ],
+    "poster": "./assets/video-posters/upload-1796003630806-61eb7f45.jpg"
+  },
+  {
     "id": "plastic-circle-none",
     "title": "圆形目标 · 无推力扰动",
     "date": "2026-11-16",
