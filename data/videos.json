@@ -1,20 +1,5 @@
 [
   {
-    "id": "upload-1796383172501-b4e72879",
-    "title": "ENN-lidar",
-    "category": "固定目标",
-    "date": "2026-12-04",
-    "src": "./videos/upload-1796383172501-b4e72879.mp4",
-    "duration": "00:10",
-    "tags": [
-      "固定目标",
-      "ENN单体导航"
-    ],
-    "description": "避障明显变好：ENN 的碰撞步数从 9.08 降到 0.3 到 0.4，雷达在避障上确实有效。\n到达率下降：ENN 的损失主要出在目标附近（见下面的犹豫分析）。\nHebbian trace 没有帮助：a0 在每一项上都略好于 a05，和之前 near/nk 的结果一致。",
-    "paragraphs": [],
-    "poster": "./assets/video-posters/upload-1796383172501-b4e72879.jpg"
-  },
-  {
     "id": "upload-1796382712783-d1e7e1d2",
     "title": "ENN-lidar观测模式-alpha0.5",
     "category": "固定目标",
