@@ -5,7 +5,12 @@
   let token = '', connected = false, busy = false, ready = false, objectUrl = '', draftId = '';
   const preview = $('local-preview');
   const noteForm = $('note-form');
+  const managePanel = $('manage-videos-panel');
+  const manageList = $('manage-list');
+  const deleteDialog = $('delete-video-dialog');
   let noteId = '';
+  let deleteTarget = null;
+  let manageRequest = 0;
   function today() {
     const date = new Date();
     return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
@@ -13,25 +18,31 @@
   $('date').value = $('note-date').value = today();
   function showEditor() {
     const writingNote = location.hash === '#new-note';
+    const managingVideos = /^#manage-videos(?:\/|$)/.test(location.hash);
     noteForm.hidden = !writingNote;
-    $('upload-form').hidden = writingNote;
-    const title = writingNote ? '新建研究记录' : '上传视频';
+    managePanel.hidden = !managingVideos;
+    $('upload-form').hidden = writingNote || managingVideos;
+    const mode = writingNote ? 'note-mode' : managingVideos ? 'manage-mode' : 'video-mode';
+    const title = $(mode).textContent;
     $('editor-title').textContent = title;
     document.title = `${title} · Hebbian Lab`;
     const back = $('archive-return');
     back.href = writingNote ? './index.html#journal' : './index.html#videos';
     back.textContent = writingNote ? '返回研究日志 ↗' : '返回视频档案 ↗';
-    $(writingNote ? 'video-mode' : 'note-mode').removeAttribute('aria-current');
-    $(writingNote ? 'note-mode' : 'video-mode').setAttribute('aria-current', 'page');
+    for (const id of ['video-mode', 'note-mode', 'manage-mode']) $(id).removeAttribute('aria-current');
+    $(mode).setAttribute('aria-current', 'page');
+    if (managingVideos && !busy) refreshManagedVideos();
   }
   window.addEventListener('hashchange', showEditor);
-  showEditor();
   function status(id, text, error = false) { $(id).textContent = text; $(id).classList.toggle('error-text', error); }
   function update() {
     $('publish').disabled = !connected || !ready || busy;
     $('publish-note').disabled = !connected || busy;
     $('connect').disabled = busy;
     $('disconnect').disabled = busy;
+    $('refresh-videos').disabled = busy;
+    $('refresh-videos').hidden = !connected;
+    manageList.querySelectorAll('button').forEach(button => button.disabled = !connected || busy);
     $('note-publish-hint').textContent = connected ? '发布的记录对访客公开。' : '连接 GitHub 后即可发布，发布的记录对访客公开。';
   }
   async function api(path, method = 'GET', body) {
@@ -42,23 +53,117 @@
     if (!response.ok) {
       if (response.status === 401) throw new Error('令牌无效或已过期，请重新连接。');
       if ([403,404].includes(response.status)) throw new Error('无法访问仓库。请检查令牌是否选择 hebbian-lab，并授予 Contents 读写权限；也可能触发了 GitHub 访问频率限制。');
-      if ([409,422].includes(response.status)) throw new Error('发布发生冲突。请重试，系统会读取最新目录并保留其他更新。');
+      if ([409,422].includes(response.status)) throw new Error('仓库更新发生冲突。请重试，系统会读取最新目录并保留其他更新。');
       throw new Error(`GitHub 请求失败（${response.status}）。请稍后重试。`);
     }
     return response.json();
   }
   $('connect-form').addEventListener('submit', async event => {
-    event.preventDefault(); token = $('token').value.trim(); $('token').value = ''; connected = false; busy = true; update();
+    event.preventDefault();
+    if (busy) return;
+    token = $('token').value.trim(); $('token').value = ''; connected = false; busy = true; update();
     status('auth-status','正在验证仓库访问权限…');
     try {
       const repository = await api('');
       if (!repository.permissions?.push) throw new Error('当前令牌没有此仓库的写入权限。');
       connected = true; $('connection-state').textContent = '已连接 Zymo7/hebbian-lab'; $('disconnect').hidden = false;
-      status('auth-status','连接成功，可以发布视频和研究记录。');
+      status('auth-status','连接成功，可以管理视频和发布研究记录。');
     } catch (error) { token = ''; $('connection-state').textContent = '尚未连接'; $('disconnect').hidden = true; status('auth-status', error.message, true); }
-    finally { busy = false; update(); }
+    finally {
+      busy = false;
+      update();
+      if (!managePanel.hidden) refreshManagedVideos();
+    }
   });
-  $('disconnect').addEventListener('click', () => { token = ''; connected = false; $('token').value = ''; $('token').required = true; $('disconnect').hidden = true; $('connection-state').textContent = '尚未连接'; status('auth-status','已断开连接。'); update(); });
+  $('disconnect').addEventListener('click', () => {
+    token = ''; connected = false; $('token').value = ''; $('disconnect').hidden = true;
+    $('connection-state').textContent = '尚未连接';
+    status('auth-status', '已断开连接。');
+    update();
+    refreshManagedVideos();
+  });
+
+  function requestedVideoId() {
+    const prefix = '#manage-videos/';
+    if (!location.hash.startsWith(prefix)) return '';
+    try { return decodeURIComponent(location.hash.slice(prefix.length)); } catch { return ''; }
+  }
+
+  function renderManagedVideos(videos) {
+    const selected = requestedVideoId();
+    manageList.replaceChildren();
+    const ordered = [...videos].sort((a, b) => Number(b.id === selected) - Number(a.id === selected));
+    for (const video of ordered) {
+      const item = document.createElement('li');
+      item.className = 'manage-item';
+      item.classList.toggle('is-selected', video.id === selected);
+      const details = document.createElement('div');
+      const title = document.createElement('h3');
+      title.textContent = video.title;
+      const date = document.createElement('p');
+      date.textContent = [video.date, video.category].filter(Boolean).join(' · ');
+      details.append(title, date);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button delete-video-button';
+      button.textContent = '删除';
+      button.setAttribute('aria-label', `删除视频：${video.title}`);
+      button.addEventListener('click', () => {
+        if (busy || !connected) return;
+        deleteTarget = video;
+        $('delete-video-name').textContent = video.title;
+        deleteDialog.returnValue = '';
+        deleteDialog.showModal();
+      });
+      item.append(details, button);
+      manageList.append(item);
+    }
+    update();
+  }
+
+  async function refreshManagedVideos() {
+    const request = ++manageRequest;
+    manageList.replaceChildren();
+    if (!connected) {
+      status('manage-status', '连接 GitHub 后可以管理已发布的视频。');
+      return;
+    }
+    status('manage-status', '正在读取已发布的视频…');
+    try {
+      const videos = await window.ARCHIVE_UPLOAD.listVideos(api);
+      if (request !== manageRequest) return;
+      renderManagedVideos(videos);
+      const requested = requestedVideoId();
+      const summary = requested && !videos.some(video => video.id === requested)
+        ? '这段视频已不在公开目录中。'
+        : videos.length ? `共 ${videos.length} 段视频。` : '暂时没有已发布的视频。';
+      status('manage-status', summary);
+    } catch (error) {
+      if (request === manageRequest) status('manage-status', error.message, true);
+    }
+  }
+  $('refresh-videos').addEventListener('click', refreshManagedVideos);
+  deleteDialog.addEventListener('close', async () => {
+    const video = deleteTarget;
+    deleteTarget = null;
+    if (deleteDialog.returnValue !== 'delete' || !video || busy || !connected) return;
+    ++manageRequest;
+    busy = true;
+    update();
+    status('manage-status', `正在删除「${video.title}」…`);
+    try {
+      const result = await window.ARCHIVE_UPLOAD.deleteVideo(api, video.id);
+      renderManagedVideos(result.videos);
+      const message = result.alreadyDeleted ? '这段视频已从目录移除。' : `已删除「${video.title}」。公开网页通常几分钟内更新。`;
+      status('manage-status', message);
+    } catch (error) {
+      status('manage-status', error.message, true);
+    } finally {
+      busy = false;
+      update();
+      if (!managePanel.hidden) $('manage-status').focus();
+    }
+  });
   $('video-file').addEventListener('change', () => {
     ready = false; draftId = ''; $('result-link').hidden = true; status('publish-status','');
     preview.pause(); preview.removeAttribute('src'); preview.hidden = true;
@@ -97,7 +202,12 @@
       status('publish-status','已保存到公开仓库。网站正在更新，通常几分钟后即可观看；若暂未出现，请稍后刷新。');
       $('result-link').href = `./index.html#video/${encodeURIComponent(draftId)}`; $('result-link').hidden = false;
     } catch (error) { status('publish-status',error.message,true); }
-    finally { busy = false; $('upload-form').querySelectorAll('input,textarea').forEach(field=>field.disabled=false); update(); }
+    finally {
+      busy = false;
+      $('upload-form').querySelectorAll('input,textarea').forEach(field=>field.disabled=false);
+      update();
+      if (!managePanel.hidden) refreshManagedVideos();
+    }
   });
   noteForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -147,5 +257,7 @@
     $('connection-state').textContent = '尚未连接';
     status('auth-status', '');
     update();
+    refreshManagedVideos();
   });
+  showEditor();
 })();

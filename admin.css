@@ -28,3 +28,22 @@
 #note-status:not(:empty), #note-result {
   margin-top: 12px;
 }
+.manage-header, .manage-item, .delete-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.manage-header h2 { margin: 0; }
+.manage-header .button, .manage-item .button, .delete-actions .button {
+  border: 1px solid var(--line);
+  background: #fff;
+  white-space: nowrap;
+}
+.manage-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.manage-item { border-top: 1px solid var(--line); padding: 14px 0; }
+.manage-item.is-selected { padding-inline: 12px; background: var(--soft); }
+.manage-item h3 { font-size: 14px; overflow-wrap: anywhere; }
+.manage-item .delete-video-button { color: #953c2d; }
+.delete-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+.delete-actions .button-danger { color: #fff; background: #953c2d; border-color: #953c2d; }

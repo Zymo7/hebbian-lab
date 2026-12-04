@@ -6,7 +6,7 @@
 
 公开网址以 GitHub Pages 设置页显示的地址为准。仓库：<https://github.com/Zymo7/hebbian-lab>。
 
-本地可直接双击 `index.html` 打开；也可以在本目录运行 `node scripts/serve.mjs`，浏览器访问 `http://127.0.0.1:4173`。按 Ctrl+C 停止服务。
+本地预览请运行 `node scripts/serve.mjs`，在浏览器访问 `http://127.0.0.1:4173`。按 Ctrl+C 停止服务。
 
 ## 更新网站
 
@@ -14,39 +14,43 @@
 
 首次使用需要创建 GitHub Fine-grained personal access token：Resource owner 选择 Zymo7，仅授权 `hebbian-lab` 仓库，Repository permissions 的 Contents 设置为 Read and write。管理页提供创建入口和逐步说明。令牌仅在当前页面内存中使用，不写入仓库、浏览器持久存储或视频信息。离开或刷新后需重新连接。
 
-点击发布后，视频、自动封面和目录信息会一起提交到 `main`。目录为 `data/videos.json`；页面会读取该目录，并保留 `content.js` 的基础档案作为加载失败时的回退。不要用旧本地目录覆盖线上 `data/videos.json`，以免丢失后续上传的记录。并发发布遇到冲突会提示重试，始终保留最新线上文件。
+点击发布后，视频、自动封面和目录信息会一起提交到 `main`。网页统一读取 `data/videos.json`。请在最新线上目录的基础上更新，保留从网页发布的记录。遇到并发更新时，页面会提示重试。
 
 上传页目前支持 MP4 / WebM，每段最多 50 MiB，推荐 H.264 MP4。文件会公开发布。上传完成表示已保存到仓库，GitHub Pages 通常需要几分钟更新网页。更大视频可使用视频平台外链方式维护。
 
-也可继续手动编辑 `content.js`。保存并提交到 GitHub 的 `main` 分支后，GitHub Pages 会自动发布更新。
+也可手动编辑 `data/videos.json`，提交到 GitHub 的 `main` 分支后自动发布。
+
+### 删除已发布的视频
+
+打开视频详情的「删除此视频…」，或在管理页选择「管理视频」。连接同一个 GitHub 令牌后，点击目标视频的「删除」并确认。条目和它单独使用的仓库文件从当前版本移除，第三方平台文件保存在原平台。删除在 Git 提交历史中可恢复，公开网页通常几分钟内更新。
 
 ### 添加仿真视频
 
 1. 将视频放到 `videos/` 文件夹，例如 `videos/experiment-01.mp4`。推荐兼容性好的 H.264 编码 MP4。文件名使用英文、数字和短横线。
-2. 在 `content.js` 的 `videos: []` 中加入下面的对象。示例是填写模板，网站没有把它当作真实实验展示。
+2. 在 `data/videos.json` 数组中加入下面的对象。
 3. 根据实验填写标题、日期、说明、参数；没有的字段可删去。`id` 在所有视频中须唯一。
 
-```js
-videos: [
+```json
+[
   {
-    id: "experiment-01",
-    title: "填写你的实验标题",
-    date: "2026-11-16",
-    src: "./videos/experiment-01.mp4",
-    // poster: "./assets/experiment-01.jpg", // 可选封面
-    duration: "00:30", // 可选，手动填写视频时长
-    tags: ["赫布学习", "仿真"],
-    description: "填写本次仿真的研究问题和简要观察。",
-    parameters: [
-      { label: "学习率", value: "填写实际值" },
-      { label: "仿真时长", value: "填写实际值" }
+    "id": "experiment-01",
+    "title": "填写你的实验标题",
+    "date": "2026-11-16",
+    "src": "./videos/experiment-01.mp4",
+    "poster": "./assets/video-posters/experiment-01.jpg",
+    "duration": "00:30",
+    "tags": ["赫布学习", "仿真"],
+    "description": "填写本次仿真的研究问题和简要观察。",
+    "parameters": [
+      { "label": "学习率", "value": "填写实际值" },
+      { "label": "仿真时长", "value": "填写实际值" }
     ],
-    paragraphs: ["实验设置与观察的详细说明。"],
-    resources: [
-      { label: "实验代码", url: "https://github.com/你的账号/你的代码仓库" }
+    "paragraphs": ["实验设置与观察的详细说明。"],
+    "resources": [
+      { "label": "实验代码", "url": "https://github.com/你的账号/你的代码仓库" }
     ]
   }
-],
+]
 ```
 
 视频也可以托管在 B 站或其他平台：将 `src` 改为 `url: "https://www.bilibili.com/video/实际视频编号/"`。网站会提供跳转观看按钮，不会假装站内播放。在线 MP4 直链可以直接填写到 `src`。
@@ -92,7 +96,8 @@ GitHub 会阻止超过 100 MiB 的单个普通 Git 文件，网页上传上限�
 
 - `index.html`：页面结构。
 - `styles.css`：响应式样式。
-- `content.js`：视频、日志和简介。
+- `data/videos.json`：公开视频目录。
+- `content.js`：基础日志和简介。
 - `app.js`：视频筛选、详情阅读与播放。
 - `assets/`：概念插图、站点图标与后续封面。
 - `videos/`：短视频文件。

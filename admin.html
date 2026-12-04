@@ -14,10 +14,11 @@
     <nav class="editor-nav" aria-label="档案管理">
       <a id="video-mode" href="#upload-video" aria-current="page">上传视频</a>
       <a id="note-mode" href="#new-note">新建研究记录</a>
+      <a id="manage-mode" href="#manage-videos">管理视频</a>
     </nav>
     <section class="admin-panel" aria-labelledby="connection-title">
       <div class="panel-heading"><h2 id="connection-title">01 / 连接你的档案</h2><span id="connection-state">尚未连接</span></div>
-      <p>上传视频和发布研究记录使用同一个 GitHub 令牌。刷新或离开页面后需重新连接。</p>
+      <p>上传、删除视频和发布研究记录使用同一个 GitHub 令牌。刷新或离开页面后需重新连接。</p>
       <form id="connect-form"><label for="token">GitHub 访问令牌</label><div class="token-row"><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴访问令牌" required><button class="button button-primary" id="connect" type="submit">连接档案</button><button class="button" id="disconnect" type="button" hidden>断开连接</button></div></form>
       <details><summary>首次使用：如何获取令牌？</summary><ol><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 的 Fine-grained token 创建页 ↗</a>，设置名称与有效期。</li><li>Resource owner 选择 Zymo7，Repository access 只选择 <strong>hebbian-lab</strong>。</li><li>Repository permissions 中设置 <strong>Contents → Read and write</strong>，其余保持默认。</li><li>生成后将令牌粘贴到上方。请在本页面输入，不要发到聊天或填写在视频简介中。</li></ol></details>
       <p id="auth-status" role="status" aria-live="polite"></p>
@@ -63,5 +64,24 @@
         <a id="note-result" class="text-link" hidden>查看刚发布的研究记录 ↗</a>
       </section>
     </form>
+    <section class="admin-panel" id="manage-videos-panel" aria-labelledby="manage-videos-title" hidden>
+      <div class="manage-header">
+        <h2 id="manage-videos-title">已发布的视频</h2>
+        <button id="refresh-videos" type="button" class="button" hidden>刷新列表</button>
+      </div>
+      <p id="manage-status" role="status" aria-live="polite" tabindex="-1">连接 GitHub 后可以管理已发布的视频。</p>
+      <ul id="manage-list" class="manage-list"></ul>
+    </section>
   </main>
+  <dialog id="delete-video-dialog" aria-labelledby="delete-video-title" aria-describedby="delete-video-description">
+    <div class="dialog-body">
+      <h2 id="delete-video-title">删除这段视频？</h2>
+      <p><strong id="delete-video-name"></strong></p>
+      <p id="delete-video-description">条目将从公开档案移除。仅这条记录使用的仓库视频和封面文件也会从当前版本移除。</p>
+      <form method="dialog" class="delete-actions">
+        <button class="button" value="cancel" autofocus>取消</button>
+        <button class="button button-danger" id="confirm-delete-video" value="delete">确认删除</button>
+      </form>
+    </div>
+  </dialog>
 </body></html>

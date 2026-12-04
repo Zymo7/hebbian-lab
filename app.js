@@ -2,6 +2,7 @@
 (async () => {
   const content = window.RESEARCH_CONTENT;
   const $ = (id) => document.getElementById(id);
+  let videoCatalogUnavailable = false;
   async function loadCatalog(kind, noticeId, label) {
     try {
       const response = await fetch(`./data/${kind}.json`, { cache: 'no-cache' });
@@ -10,6 +11,7 @@
       if (!Array.isArray(catalog) || catalog.some(entry => !entry?.id || !entry.title || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date))) {
         throw new Error('Invalid catalog');
       }
+      if (kind === 'videos') return catalog;
       const published = new Map(catalog.map(entry => [entry.id, entry]));
       for (const entry of content[kind]) {
         if (!published.has(entry.id)) published.set(entry.id, entry);
@@ -17,11 +19,14 @@
       return [...published.values()];
     } catch {
       const notice = $(noticeId);
-      if (notice && location.protocol !== 'file:') {
-        notice.textContent = `最新${label}暂时无法加载，当前显示基础档案。请稍后刷新。`;
+      if (kind === 'videos') videoCatalogUnavailable = true;
+      if (notice) {
+        notice.textContent = location.protocol === 'file:'
+          ? '请通过网站地址或本地预览服务器打开，以读取最新目录。'
+          : `${label}暂时无法加载，请稍后刷新。`;
         notice.hidden = false;
       }
-      return [...content[kind]];
+      return kind === 'videos' ? [] : [...content[kind]];
     }
   }
   const [videos, notes] = await Promise.all([
@@ -57,9 +62,10 @@
   };
   $("site-description").textContent = content.description;
   $("about-text").textContent = content.about;
-  $("video-count").textContent = String(videos.length).padStart(2, "0");
+  $("video-count").textContent = videoCatalogUnavailable ? '—' : String(videos.length).padStart(2, "0");
   $("note-count").textContent = String(notes.length).padStart(2, "0");
-  $("video-total").textContent = `${videos.length} 段视频`;
+  $("video-total").textContent = videoCatalogUnavailable ? '' : `${videos.length} 段视频`;
+  $("video-empty").hidden = videoCatalogUnavailable || videos.length > 0;
   $("footer-update").textContent = `更新于 ${dateText(updated)}`;
 
   const dialog = $("detail-dialog");
@@ -107,6 +113,11 @@
         if (link) body.append(link);
       });
     }
+    if (type === 'video') {
+      const manage = element('a', 'resource-link video-manage-link', '删除此视频…');
+      manage.href = `./admin.html#manage-videos/${encodeURIComponent(entry.id)}`;
+      body.append(manage);
+    }
     if (!dialog.open) {
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
@@ -133,7 +144,15 @@
     let id;
     try { id = decodeURIComponent(match[2]); } catch { return; }
     const entry = (match[1] === "video" ? videos : notes).find((entry) => entry.id === id);
-    if (entry) openEntry(entry, match[1], false);
+    if (entry) {
+      openEntry(entry, match[1], false);
+    } else if (match[1] === 'video' && !videoCatalogUnavailable) {
+      const notice = $("video-catalog-status");
+      notice.textContent = '找不到此视频，可能已被删除。';
+      notice.hidden = false;
+      history.replaceState(null, '', '#videos');
+      $("videos").scrollIntoView();
+    }
   }
   window.addEventListener("hashchange", readHash);
   window.addEventListener("popstate", readHash);
