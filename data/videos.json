@@ -1,5 +1,20 @@
 [
   {
+    "id": "upload-1796382712783-d1e7e1d2",
+    "title": "ENN-lidar观测模式-alpha0.5",
+    "category": "固定目标",
+    "date": "2026-12-04",
+    "src": "./videos/upload-1796382712783-d1e7e1d2.mp4",
+    "duration": "00:10",
+    "tags": [
+      "固定目标",
+      "ENN单体导航"
+    ],
+    "description": "雷达观测比之前的直接编码避障明显变好：ENN 的碰撞步数从 9.08 降到 0.3 到 0.4。\n但到达率下降。\n而且单体情况下，Hebbian trace 没有帮助：a0 在每一项上都略好于 a0.5.",
+    "paragraphs": [],
+    "poster": "./assets/video-posters/upload-1796382712783-d1e7e1d2.jpg"
+  },
+  {
     "id": "upload-1796003630806-61eb7f45",
     "title": "ENN_alpha0.5",
     "category": "固定目标",
