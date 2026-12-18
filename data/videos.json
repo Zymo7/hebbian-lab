@@ -1,5 +1,22 @@
 [
   {
+    "id": "upload-1797587902710-20ca5d79",
+    "title": "HAN多智能体（可微训练）",
+    "category": "多智能体导航",
+    "date": "2026-12-18",
+    "src": "./videos/upload-1797587902710-20ca5d79.mp4",
+    "duration": "00:32",
+    "tags": [
+      "多智能体导航",
+      "可微HAN"
+    ],
+    "description": "使用 G1-F1 自适应遗忘 HAN（种子2，训练300万步），四个场景均由同一模型自主完成。",
+    "paragraphs": [
+      "G1-F1 自适应遗忘 HAN"
+    ],
+    "poster": "./assets/video-posters/upload-1797587902710-20ca5d79.jpg"
+  },
+  {
     "id": "upload-1796382712783-d1e7e1d2",
     "title": "ENN-lidar观测模式-alpha0.5",
     "category": "固定目标",
