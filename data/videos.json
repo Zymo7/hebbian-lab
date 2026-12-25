@@ -1,5 +1,20 @@
 [
   {
+    "id": "upload-1798184732430-5f1e4f50",
+    "title": "四智能体导航与快权重变化情况",
+    "category": "多智能体导航",
+    "date": "2026-12-25",
+    "src": "./videos/upload-1798184732430-5f1e4f50.mp4",
+    "duration": "01:01",
+    "tags": [
+      "多智能体导航",
+      "可微HAN"
+    ],
+    "description": "此视频为了观测智能体在运动过程中权重矩阵随感知输入变化的情况",
+    "paragraphs": [],
+    "poster": "./assets/video-posters/upload-1798184732430-5f1e4f50.jpg"
+  },
+  {
     "id": "upload-1797587902710-20ca5d79",
     "title": "HAN多智能体（可微训练）",
     "category": "多智能体导航",
